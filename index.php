@@ -1,10 +1,27 @@
 <?php
 
-print("Hello, World!");
+// print("Hello, World!");
 
 require 'connection.php';
 
 $stmt = $pdo->query('SELECT id, title FROM books');
+
+$isDeleted = $_GET['delete'] ?? null;
+
+$search = $_GET["search"] ?? "";
+
+if ($search === "") {
+    $stmt = $pdo->query(
+        "SELECT id, title FROM books WHERE is_deleted = 0"
+    );
+} else {
+    $stmt = $pdo->prepare(
+        "SELECT id, title FROM books
+         WHERE is_deleted = 0 AND title LIKE :search"
+    );
+
+    $stmt->execute(["search" => "%" . $search . "%"]);
+}
 
 ?>
 
@@ -16,6 +33,37 @@ $stmt = $pdo->query('SELECT id, title FROM books');
     <title>document</title>
 </head>
 <body>
+
+  <?php if ($isDeleted == "success") { ?>
+
+  <b style="color:red;">Book deleted</b><br><br>
+
+  <?php } ?>
+
+  <form method="get" action="index.php">
+  <label for="search">Search book by name:</label>
+
+  <input type="search" id="search" name="search" value="<?= $search ?>">
+    <button type="submit">Search</button>
+</form>
+
+    <ul>
+<?php
+$found = false;
+
+ while ($book = $stmt->fetch() ) { ?>
+    <li>
+    <a href="book.php?id=<?= $book['id'] ?>"><?= $book['title'] ?></a>
+    </li>
+<?php $found = true; } ?>
+
+<?php 
+if ($found === false) { ?>
+    <p>No books found.</p>
+<?php } ?>
+
+    </ul>
+
     <ul>
     <?php while ($book = $stmt->fetch())
 { ?> 
@@ -25,5 +73,6 @@ $stmt = $pdo->query('SELECT id, title FROM books');
     </li>
 <? } ?>
     </ul>
+  
 </body>
 </html>

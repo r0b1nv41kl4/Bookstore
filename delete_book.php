@@ -12,4 +12,4 @@ $stmt = $pdo->prepare('
 
 $stmt->execute(['id' => $bookId]);
 
-header("Location: book.php?id=$bookId&delete=success");
+header("Location: index.php?delete=success");
